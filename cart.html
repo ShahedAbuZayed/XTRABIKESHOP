@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart - Bike Shop</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+
+        body {
+            background: #0d0d0d;
+            color: white;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            border-left: 5px solid #ff6600;
+            padding-left: 15px;
+        }
+
+        /* ================= PRODUCTS GRID ================= */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .cart-card {
+            background: #1a1a1a;
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            transition: 0.3s;
+            border: 1px solid #333;
+        }
+
+        .cart-card:hover {
+            border-color: #ff6600;
+        }
+
+        .cart-card img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .cart-info {
+            flex-grow: 1;
+        }
+
+        .cart-info h2 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .cart-info .price {
+            color: #ff6600;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* ================= REMOVE BTN ================= */
+        .remove-btn {
+            background: rgba(255, 0, 0, 0.1);
+            color: #ff4444;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .remove-btn:hover {
+            background: #ff4444;
+            color: white;
+        }
+
+        /* ================= FOOTER & CHECKOUT ================= */
+        .cart-summary {
+            margin-top: 40px;
+            background: #1a1a1a;
+            padding: 25px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-top: 2px solid #ff6600;
+        }
+
+        .total-box h3 {
+            color: #888;
+            font-weight: normal;
+            font-size: 1rem;
+        }
+
+        .total-box span {
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .checkout-btn {
+            background: #ff6600;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 35px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: 0.3s;
+            display: inline-block;
+            box-shadow: 0 10px 20px rgba(255, 102, 0, 0.2);
+        }
+
+        .checkout-btn:hover {
+            background: #e65c00;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(255, 102, 0, 0.3);
+        }
+
+        /* ================= EMPTY STATE ================= */
+        .empty-msg {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        @media (max-width: 600px) {
+            .cart-card { flex-direction: column; text-align: center; }
+            .cart-summary { justify-content: center; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Your Shopping Cart</h1>
+
+        <div class="products-grid" id="cartContainer">
+            </div>
+
+        <div class="cart-summary" id="cartSummary" style="display: none;">
+            <div class="total-box">
+                <h3>Total Amount:</h3>
+                <span id="totalPrice">$0</span>
+            </div>
+            <a href="checkout.html" class="checkout-btn">Proceed to Checkout <i class="fas fa-arrow-right"></i></a>
+        </div>
+
+        <div id="emptyMsg" class="empty-msg" style="display: none;">
+            <i class="fas fa-shopping-cart" style="font-size: 4rem; margin-bottom: 20px;"></i>
+            <h2>Your cart is empty</h2>
+            <p style="margin-top: 10px;">Go back to the shop to add some bikes!</p>
+            <br>
+            <a href="shop.html" class="checkout-btn">Return to Shop</a>
+        </div>
+    </div>
+
+    <script>
+        function loadCart() {
+            const container = document.getElementById("cartContainer");
+            const totalElement = document.getElementById("totalPrice");
+            const summary = document.getElementById("cartSummary");
+            const emptyMsg = document.getElementById("emptyMsg");
+            
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            container.innerHTML = "";
+            let total = 0;
+
+            if (cart.length === 0) {
+                summary.style.display = "none";
+                emptyMsg.style.display = "block";
+                return;
+            }
+
+            summary.style.display = "flex";
+            emptyMsg.style.display = "none";
+
+            cart.forEach((product, index) => {
+                // استخراج الرقم من السعر (مثلاً $799 تصبح 799)
+                const priceValue = parseFloat(product.price.replace(/[^0-9.]/g, ''));
+                total += priceValue;
+
+                container.innerHTML += `
+                    <div class="cart-card">
+                        <img src="${product.image}" alt="${product.title}">
+                        <div class="cart-info">
+                            <h2>${product.title}</h2>
+                            <p style="color:#888; font-size:0.9rem">${product.brand}</p>
+                            <div class="price">${product.price}</div>
+                        </div>
+                        <button class="remove-btn" onclick="removeItem(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            });
+
+            totalElement.innerText = `$${total.toFixed(2)}`;
+        }
+
+        function removeItem(index) {
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            cart.splice(index, 1); // حذف المنتج بناءً على الترتيب
+            localStorage.setItem("cart", JSON.stringify(cart));
+            loadCart(); // إعادة تحميل الصفحة
+        }
+
+        // تشغيل الدالة عند فتح الصفحة
+        window.onload = loadCart;
+    </script>
+
+</body>
+</html>
